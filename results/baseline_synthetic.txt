@@ -1,0 +1,1 @@
+píxeles crudos · synthetic  R@1 0.798  R@5 0.915  mAP 0.361  TAR@FAR=1e-2 0.242

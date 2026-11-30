@@ -1,0 +1,1 @@
+píxeles crudos · fashion_mnist  R@1 0.999  R@5 1.000  mAP 0.843  TAR@FAR=1e-2 0.344
