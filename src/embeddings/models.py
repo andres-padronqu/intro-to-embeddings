@@ -60,18 +60,25 @@ class EmbeddingModel(nn.Module):
         embedding_dim: int = 128,
         pretrained: bool = True,
         in_channels: int = 3,
+        head: str = "mlp",
     ):
         super().__init__()
         # los preentrenados en ImageNet siempre esperan 3 canales
         self.in_channels = in_channels if backbone == "small_cnn" else 3
         self.backbone, feat_dim = build_backbone(backbone, pretrained, self.in_channels)
         # head base: una capa oculta y salida a `embedding_dim`
-        self.head = nn.Sequential(
-            nn.Linear(feat_dim, 512),
-            nn.BatchNorm1d(512),
-            nn.ReLU(inplace=True),
-            nn.Linear(512, embedding_dim),
-        )
+        if head == "mlp":
+            self.head = nn.Sequential(
+                nn.Linear(feat_dim, 512),
+                nn.BatchNorm1d(512),
+                nn.ReLU(inplace=True),
+                nn.Linear(512, embedding_dim),
+            )
+        elif head == "linear":
+            # Ablación: una sola proyección, sin capa oculta ni activación.
+            self.head = nn.Linear(feat_dim, embedding_dim)
+        else:
+            raise ValueError(f"Head desconocido: {head!r}")
 
     def forward(self, x):
         # una imagen en gris que va a un backbone de 3 canales se copia en los 3

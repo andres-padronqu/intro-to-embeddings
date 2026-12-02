@@ -228,3 +228,6 @@ _solucion/
 _experimentos/
 *.pdf
 HANDOFF.md
+
+# Experimentos adicionales
+runs_extras/

@@ -24,7 +24,11 @@ class Config:
     pretrained: bool = True
     embedding_dim: int = 128
 
+    head: str = "mlp"
+
     # pérdida
+    loss: str = "arcface"
+    cosface_m: float = 0.35
     arcface_s: float = 30.0
     arcface_m: float = 0.4
 
@@ -35,6 +39,7 @@ class Config:
     weight_decay: float = 5e-4
     num_workers: int = 2
     seed: int = 0
+    split_seed: int | None = None
     device: str = "auto"
     out_dir: str = "runs"
 

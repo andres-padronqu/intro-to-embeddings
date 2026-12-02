@@ -18,7 +18,7 @@ from tqdm import tqdm
 from .config import Config
 from .data import IdentityImageDataset, build_transforms, make_open_set_split
 from .evaluate import embed_all, evaluate
-from .losses import ArcFace
+from .losses import ArcFace, CosFace
 from .models import EmbeddingModel
 
 
@@ -68,7 +68,7 @@ def train(cfg: Config) -> dict[str, float]:
         gallery_frac=cfg.gallery_frac,
         val_frac=cfg.val_frac,
         min_images=cfg.min_images,
-        seed=cfg.seed,
+        seed=cfg.seed if cfg.split_seed is None else cfg.split_seed,
     )
     print(_describe("train", split.train))
     if split.val:
@@ -115,14 +115,17 @@ def train(cfg: Config) -> dict[str, float]:
         cfg.embedding_dim,
         pretrained=cfg.pretrained,
         in_channels=1 if cfg.grayscale else 3,
+        head=cfg.head,
     ).to(device)
     # una fila de W por identidad de ENTRENAMIENTO; se descarta al terminar
-    criterion = ArcFace(
-        cfg.embedding_dim,
-        train_ds.num_classes,
-        s=cfg.arcface_s,
-        m=cfg.arcface_m,
-    ).to(device)
+    if cfg.loss == "arcface":
+        criterion = ArcFace(cfg.embedding_dim, train_ds.num_classes,
+                            s=cfg.arcface_s, m=cfg.arcface_m).to(device)
+    elif cfg.loss == "cosface":
+        criterion = CosFace(cfg.embedding_dim, train_ds.num_classes,
+                            s=cfg.arcface_s, m=cfg.cosface_m).to(device)
+    else:
+        raise ValueError(f"Pérdida desconocida: {cfg.loss!r}")
 
     # los centros de clase de ArcFace también se entrenan: si se quedan fuera del
     # optimizador, W se congela en su inicialización y el modelo aprende contra
