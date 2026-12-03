@@ -1,0 +1,27 @@
+data_root: data/fashion_mnist
+test_frac: 0.2
+test_ids:
+- '8'
+- '9'
+gallery_frac: 0.5
+val_frac: 0.1
+min_images: 2
+image_size: 28
+grayscale: true
+backbone: small_cnn
+pretrained: true
+embedding_dim: 64
+head: mlp
+loss: arcface
+cosface_m: 0.35
+arcface_s: 30.0
+arcface_m: 0.4
+epochs: 8
+batch_size: 128
+lr: 0.001
+weight_decay: 0.0005
+num_workers: 0
+seed: 1
+split_seed: 0
+device: auto
+out_dir: runs_extras\fashion_mnist\arcface64\seed_1
