@@ -33,6 +33,23 @@ class ArcFace(nn.Module):
         return F.cross_entropy(self.s * logits, labels)
 
 
+class CosFace(nn.Module):
+    """Softmax con margen aditivo en el coseno (Wang et al., 2018)."""
+
+    def __init__(self, dim: int, n_classes: int, s: float = 30.0, m: float = 0.35):
+        super().__init__()
+        self.W = nn.Parameter(torch.randn(n_classes, dim))
+        nn.init.xavier_normal_(self.W)
+        self.s, self.m = s, m
+
+    def forward(self, z: torch.Tensor, labels: torch.Tensor) -> torch.Tensor:
+        # Misma normalización y escala que ArcFace; cambia únicamente el margen.
+        cos = F.linear(z, F.normalize(self.W, dim=1))
+        target = F.one_hot(labels, cos.size(1)).to(cos.dtype)
+        logits = self.s * (cos - self.m * target)
+        return F.cross_entropy(logits, labels)
+
+
 class TripletLoss(nn.Module):
     """Punto extra: triplet loss con minería batch-hard.
 
